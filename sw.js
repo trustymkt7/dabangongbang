@@ -1,12 +1,12 @@
-// 기술사 답안공방 오프라인 캐시 — 버전 20261129-1634
-const CACHE = 'pe-20261129-1634';
+// 기술사 답안공방 오프라인 캐시 — 버전 20261129-1646
+const CACHE = 'pe-20261129-1646';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 // 설치할 때 CDN 이 아직 옛 파일을 줄 수 있어(배포 직후) 주소에 버전을 붙여 새로 받고, index 는 버전 글자를 확인한 뒤에만 저장
 async function grab(c, u) {
   for (let i = 0; i < 8; i++) {
-    const r = await fetch(u + '?v=20261129-1634&t=' + Date.now(), { cache: 'reload' });
+    const r = await fetch(u + '?v=20261129-1646&t=' + Date.now(), { cache: 'reload' });
     if (r.ok) {
-      if (u === './' || u === './index.html') { const t = await r.clone().text(); if (!t.includes('20261129-1634')) { await new Promise(s => setTimeout(s, 8000)); continue; } }
+      if (u === './' || u === './index.html') { const t = await r.clone().text(); if (!t.includes('20261129-1646')) { await new Promise(s => setTimeout(s, 8000)); continue; } }
       await c.put(u, r); return;
     }
   }
@@ -28,6 +28,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (u.origin !== location.origin) return;
+  if (u.pathname.endsWith('/grants.json')) return;     // 기기 승인 목록은 늘 새로 받는다
   if (u.pathname.includes('/audio/')) return;          // 해설 음성은 앱이 pe-audio 에 직접 저장(버전이 바뀌어도 유지)
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(e.request, { ignoreSearch: true });
